@@ -183,8 +183,6 @@ Third, the test set has only 56 clips and I used six seeds, and several runs hit
 
 Of course, this is a small-scale study with several limitations. The most important next step is to give full fine-tuning the same tuning budget as the adapters, by sweeping its learning rate before comparing the two. A second, related fix is to sweep DoRA's rank and $$\alpha$$, which I fixed at $$4$$ and $$8$$. Since the smallest adapter performed second best, a different rank may shift the trade-off between accuracy and size. Beyond these, I need speaker-grouped splits and a larger spontaneous test set before saying anything about style adaptation versus speaker memorization. Larger models and other Philippine language pairs would then test whether any of this holds beyond a 100,866-parameter CNN.
 
-**A note on LLM assistance:** I used Claude (Anthropic) to debug my CNN and DoRA implementations, to find related literature, and to check my write-up against the course requirements. I checked the implementations by tracing operations and tensor shapes, and I confirmed that the logged trainable counts (16,394, 4,612, and 21,006) equal the closed-form adapter counts above.
-
 Nevertheless, I am quite proud of this project. It answered the original questions I had, and I certainly grew along the way. Some important learnings were:
 
 - adapting **convolutional layers** with DoRA by flattening kernels into matrices
