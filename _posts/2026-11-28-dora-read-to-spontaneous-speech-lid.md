@@ -6,9 +6,9 @@ tags: ['Python', 'PyTorch', 'Deep Learning', 'CNN', 'DoRA', 'Parameter-Efficient
 math: true
 ---
 
-I took a small **convolutional neural network** that tells Filipino and Cebuano apart from audio, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not only accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was a project for CSCI 214: Pattern Recognition in my Data Science master's program at Ateneo de Manila University.
+I took a small **convolutional neural network** that tells Filipino and Cebuano apart from audio, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not only accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was my final project for CSCI 214: Pattern Recognition in my Data Science master's program at Ateneo de Manila University.
 
-The main result is that a classifier scoring a macro-F1 of **0.450** on spontaneous speech, barely above the **0.404** of always guessing the majority class, reached **0.966** after DoRA was applied to both its convolutional and linear layers, while training only **17.2%** of the adapted model's parameters. However, adaptation did not reduce training time, and it reduced peak memory only for DoRA-FC. You can reach me at **karlchestergalapon77@gmail.com** if you have questions about the project.
+The headline result is that a classifier scoring a macro-F1 of **0.450** on spontaneous speech, barely above the **0.404** of always guessing the majority class, reached **0.966** after DoRA was applied to both its convolutional and linear layers, while training only **17.2%** of the adapted model's parameters. However, adaptation did not reduce training time, and it reduced peak memory only for DoRA-FC. You can reach me at **karlchestergalapon77@gmail.com** if you have questions about the project.
 
 I started with a few questions:
 
@@ -185,7 +185,7 @@ Of course, this is a small-scale study with several limitations. The most import
 
 **A note on LLM assistance:** I used Claude (Anthropic) to debug my CNN and DoRA implementations, to find related literature, and to check my write-up against the course requirements. I checked the implementations by tracing operations and tensor shapes, and I confirmed that the logged trainable counts (16,394, 4,612, and 21,006) equal the closed-form adapter counts above.
 
-This project answered the questions I started with. Some important learnings were:
+Nevertheless, I am quite proud of this project. It answered the original questions I had, and I certainly grew along the way. Some important learnings were:
 
 - adapting **convolutional layers** with DoRA by flattening kernels into matrices
 - freezing a pretrained network and tracking **trainable parameters**, **peak GPU memory**, and **wall-clock time** for every run
