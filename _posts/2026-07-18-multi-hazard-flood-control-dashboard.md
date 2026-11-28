@@ -14,7 +14,7 @@ math: true
 
 *Built together with Val Eltagonde.*
 
-Val Eltagonde and I built a dashboard that overlays PAGASA/Project NOAH's storm surge, flood, and landslide hazard layers with the Department of Public Works and Highways' flood control project records. It covers the five provinces that make up the Greater Manila Area (Metro Manila, Bulacan, Cavite, Laguna, and Rizal, together known as "NCR Plus"). The [code is on GitHub](https://github.com/KGalapon/Multi-Hazard-Map-NOAH-Flood-Control-Projects). A public deployment is still in progress, so reach out at **karlchestergalapon77@gmail.com** if you would like early access.
+Val Eltagonde and I built a dashboard that overlays PAGASA/Project NOAH's storm surge, flood, and landslide hazard layers with the Department of Public Works and Highways' flood control project records. It covers the five provinces that make up the Greater Manila Area (Metro Manila, Bulacan, Cavite, Laguna, and Rizal, together known as "NCR Plus"). The [code is on GitHub](https://github.com/KGalapon/Multi-Hazard-Map-NOAH-Flood-Control-Projects). 
 
 In the Philippines, hazard maps and infrastructure spending records are kept in separate places. A planner who wants to know where risk is highest and mitigation is weakest has to cross-reference a NOAH shapefile against a DPWH project list by hand, one municipality at a time. The dashboard puts both in one view. I wanted it to answer three questions:
 
