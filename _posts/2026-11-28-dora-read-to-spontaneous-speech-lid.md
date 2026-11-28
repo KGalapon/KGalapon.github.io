@@ -6,9 +6,9 @@ tags: ['Python', 'PyTorch', 'Deep Learning', 'CNN', 'DoRA', 'Parameter-Efficient
 math: true
 ---
 
-I took a small **convolutional neural network** that tells Filipino and Cebuano apart from audio, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not only accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was my final project for CSCI 214: Pattern Recognition in my Data Science master's program at Ateneo de Manila University.
+I took a small **convolutional neural network** that tells Filipino and Cebuano apart from audio, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not only accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was a project for CSCI 214: Pattern Recognition in my Data Science master's program at Ateneo de Manila University.
 
-The headline result is that a classifier scoring a macro-F1 of **0.450** on spontaneous speech, barely above the **0.404** of always guessing the majority class, reached **0.966** after DoRA was applied to both its convolutional and linear layers, while training only **17.2%** of the adapted model's parameters. However, the efficiency story is more mixed than that number suggests. This post covers both the gains and the costs. If you have questions about the project, do not hesitate to contact me: **karlchestergalapon77@gmail.com**.
+The main result is that a classifier scoring a macro-F1 of **0.450** on spontaneous speech, barely above the **0.404** of always guessing the majority class, reached **0.966** after DoRA was applied to both its convolutional and linear layers, while training only **17.2%** of the adapted model's parameters. However, adaptation did not reduce training time, and it reduced peak memory only for DoRA-FC. You can reach me at **karlchestergalapon77@gmail.com** if you have questions about the project.
 
 I started with a few questions:
 
@@ -18,7 +18,7 @@ I started with a few questions:
 
 Most openly available Philippine speech is **read speech**: speakers read prepared sentences at a steady pace in quiet, controlled conditions. Deployed systems (e.g., voice assistants, captioning tools), however, must handle **spontaneous speech**, where the speaking rate varies and articulation is less careful. Labeled spontaneous Philippine speech is scarce. Thus, a practical option is to pretrain on abundant read speech and adapt to a small spontaneous set.
 
-There is a second motivation. Training and deploying AI consumes a significant amount of electricity ([IEA, 2025](https://www.iea.org/reports/energy-and-ai)), so I wanted to ask whether **adaptation can be cheaper than retraining**. Fewer trainable parameters do not automatically imply less time, memory, or energy, because frozen operations still run and may still propagate gradients. I therefore used GPU memory, time, and checkpoint size as proxies for resource use. Adaptation also does not remove the cost of training the source model in the first place, which I report separately. And this is a small-scale illustrative experiment, not a statement about training LLMs in data centers.
+Training and deploying AI consumes a significant amount of electricity ([IEA, 2025](https://www.iea.org/reports/energy-and-ai)), so I wanted to ask whether **adaptation can be cheaper than retraining**. Fewer trainable parameters do not automatically imply less time, memory, or energy, because frozen operations still run and may still propagate gradients. I therefore used GPU memory, time, and checkpoint size as proxies for resource use. Adaptation also does not remove the cost of training the source model in the first place, which I report separately. And this is a small-scale illustrative experiment, not a statement about training LLMs in data centers.
 
 
 ## Datasets and Preprocessing
@@ -33,7 +33,7 @@ For the spontaneous speech, I used the spontaneous portion of the UP-DSP [Philip
 
 The domain shift between the two is real. They were collected independently, so they differ in speaking style (scripted vs. unscripted), recording conditions, speakers, and sample size. Both, however, support the same binary task with the same input representation.
 
-The PLD test set is also imbalanced: **38** Cebuano clips and **18** Filipino clips. A classifier that always predicts Cebuano therefore scores an accuracy of $$0.6786 = 38/56$$ and a macro-F1 of $$0.4043$$. I report **macro-F1** as my primary metric and treat $$0.4043$$ as the floor. Any run that lands exactly there has learned nothing.
+The PLD test set is also imbalanced: **38** Cebuano clips and **18** Filipino clips. A classifier that always predicts Cebuano therefore scores an accuracy of $$0.6786 = 38/56$$ and a macro-F1 of $$0.4043$$. I report **macro-F1** as my primary metric and treat $$0.4043$$ as the floor. A run that scores exactly this value is predicting only the majority class.
 
 ### Preprocessing
 
@@ -41,7 +41,7 @@ Audio is converted to a **log-mel spectrogram** and fixed to a $$1 \times 128 \t
 
 ![plot](/assets/Media/DoRA_Read_to_Spontaneous_LID/spectrogram.png)
 
-Above is the log-mel spectrogram of one 10-second recording. The bright, stacked bands are voiced speech, and the dark gaps are pauses between phrases. This is the "image" the network has to classify.
+Above is the log-mel spectrogram of one 10-second recording. The bright, stacked bands are voiced speech, and the dark gaps are pauses between phrases.
 
 
 ## CNN Classifier and Source Training
@@ -81,7 +81,7 @@ model.requires_grad_(False)
 
 The adapted weight $$W'$$ is recomputed from $$W_0$$, $$A$$, $$B$$, and $$m$$ at every forward pass, so the loss is still differentiable with respect to the adapter parameters even though $$W_0$$ is frozen. For a layer with fan-in $$d_{in}$$ and fan-out $$d_{out}$$, an adapter has $$r \cdot d_{in}$$ parameters in $$A$$, $$d_{out} \cdot r$$ in $$B$$, and $$d_{out}$$ in $$m$$. For the classification layer ($$4096 \to 2$$), that is $$16{,}384 + 8 + 2 = 16{,}394$$ parameters.
 
-I built three adapter-only branches. **DoRA-FC** adapts only the linear layer (16,394 trainable parameters), **DoRA-Conv** adapts only the three convolutions (4,612), and **DoRA-Both** adapts all four layers (21,006). Interestingly, an adapter on the classification head is about 3.5 times larger than on all three convolutions combined, simply because the head sees 4,096 inputs.
+I built three adapter-only branches. **DoRA-FC** adapts only the linear layer (16,394 trainable parameters), **DoRA-Conv** adapts only the three convolutions (4,612), and **DoRA-Both** adapts all four layers (21,006). An adapter on the classification head is about 3.5 times larger than on all three convolutions combined, because the head has 4,096 inputs.
 
 ### Experiments and Training Protocol
 
@@ -116,7 +116,7 @@ Test performance on the 56-clip PLD spontaneous test set, mean ± sample standar
 | DoRA on Conv layers only | 0.924 ± 0.132 | 0.929 ± 0.126 |
 | **DoRA on Conv + FC** | **0.966 ± 0.045** | **0.970 ± 0.040** |
 
-And the per-seed macro-F1 values behind those means (values of $$0.404$$ are majority-class collapses):
+Per-seed macro-F1 values behind those means (values of $$0.404$$ are majority-class collapses):
 
 | Seed | FLEURS | B1 | B2 | B3 | DoRA-FC | DoRA-Conv | DoRA-Both |
 |---|---|---|---|---|---|---|---|
@@ -131,9 +131,9 @@ And the per-seed macro-F1 values behind those means (values of $$0.404$$ are maj
 
 ### Full Fine-Tuning and Scratch Training
 
-In 3 of 6 seeds (8, 39, 72), full fine-tuning never moved off majority-class prediction. Validation macro-F1 stayed at $$0.373$$ for all 60 epochs and test macro-F1 was exactly $$0.4043$$. The other three seeds reached $$1.000$$, $$1.000$$, and $$0.958$$. Scratch training collapsed in 5 of 6 seeds, and only seed 6 trained (reaching $$0.733$$). These failed runs are included in every mean, which explains the huge standard deviation of $$0.319$$ for B3. A learning rate of $$10^{-2}$$ may simply be too aggressive for updating all 100,866 weights on such a small dataset, but I did not test this.
+In 3 of 6 seeds (8, 39, 72), full fine-tuning never moved off majority-class prediction. Validation macro-F1 stayed at $$0.373$$ for all 60 epochs and test macro-F1 was exactly $$0.4043$$. The other three seeds reached $$1.000$$, $$1.000$$, and $$0.958$$. Scratch training collapsed in 5 of 6 seeds, and only seed 6 trained (reaching $$0.733$$). These failed runs are included in every mean, which explains the large standard deviation of $$0.319$$ for B3. A learning rate of $$10^{-2}$$ may be too aggressive for updating all 100,866 weights on such a small dataset, but I did not test this.
 
-The confusion matrices for seed 39 show what these failures look like (rows are the true class, columns the predicted class):
+The confusion matrices for seed 39 are shown below (rows are the true class, columns the predicted class):
 
 ![plot](/assets/Media/DoRA_Read_to_Spontaneous_LID/seed_39_confusion.png)
 
@@ -141,11 +141,11 @@ B2 and B3 predict Cebuano for all 56 clips, which is the majority-class collapse
 
 ### Adapter-Only Training
 
-No DoRA run collapsed to the majority class. DoRA-FC improved only modestly ($$0.567$$) despite training the most parameters of the single-layer adapters. This suggests that the shift lives mainly in the acoustic features extracted from the spectrogram and not in the classification head. Adapting the convolutions gave the biggest gain, although DoRA-Conv had one weak seed (86: $$0.663$$). Adding FC adapters on top raised the mean from $$0.924$$ to $$0.966$$ and cut the standard deviation from $$0.132$$ to $$0.045$$.
+No DoRA run collapsed to the majority class. DoRA-FC improved only modestly ($$0.567$$) despite having more trainable parameters (16,394) than DoRA-Conv (4,612). This suggests that the shift lives mainly in the acoustic features extracted from the spectrogram and not in the classification head. Adapting the convolutions gave the biggest gain, although DoRA-Conv had one weak seed (86: $$0.663$$). Adding FC adapters on top raised the mean from $$0.924$$ to $$0.966$$ and cut the standard deviation from $$0.132$$ to $$0.045$$.
 
 ### Full Fine-Tuning Versus DoRA
 
-However, stability is not the same as accuracy. On the three seeds where full fine-tuning did not collapse (42, 6, 86), it scored $$1.000$$, $$1.000$$, and $$0.958$$, which matches or exceeds DoRA-Both's $$0.899$$, $$1.000$$, and $$0.920$$ on the same seeds. Thus, the higher DoRA mean comes from stability under a fixed learning rate, not from higher peak accuracy. I can fairly say that DoRA approximately matched the successful full fine-tuning runs without any of the collapses, but not that it outperformed full fine-tuning.
+However, stability is not the same as accuracy. On the three seeds where full fine-tuning did not collapse (42, 6, 86), it scored $$1.000$$, $$1.000$$, and $$0.958$$, which matches or exceeds DoRA-Both's $$0.899$$, $$1.000$$, and $$0.920$$ on the same seeds. Thus, the higher DoRA mean comes from stability under a fixed learning rate, not from higher peak accuracy. DoRA approximately matched the successful full fine-tuning runs without any of the collapses, but it did not outperform full fine-tuning.
 
 DoRA was more stable, not better.
 
@@ -161,31 +161,31 @@ Parameter counts are exact. Peak memory is the maximum logged `max_memory_alloca
 | DoRA-Conv | 4,612 (4.4%) | 95.4% | 293 | 1009 ± 21 | 18.0 | 412.0 |
 | DoRA-Both | 21,006 (17.2%) | 79.2% | 293 | 961 ± 54 | 82.1 | 476.1 |
 
-The picture splits by resource, and it starts well. Trainable parameters fell by 79 to 95% relative to full fine-tuning, and the smallest adapter (DoRA-Conv, 4,612 parameters) also had the second-best mean macro-F1. Peak memory, however, fell only for DoRA-FC (183 MB vs. 293 MB, about 37% less). This is because the backward pass stops at the linear layer, so no activation gradients or optimizer state are needed for the frozen convolutional stack. DoRA-Conv and DoRA-Both showed no saving, since gradients must still flow back through the frozen linear layer and the later convolutions to reach Conv1.
+Trainable parameters fell by 79 to 95% relative to full fine-tuning, and the smallest adapter (DoRA-Conv, 4,612 parameters) also had the second-best mean macro-F1. Peak memory, however, fell only for DoRA-FC (183 MB vs. 293 MB, about 37% less). This is because the backward pass stops at the linear layer, so no activation gradients or optimizer state are needed for the frozen convolutional stack. DoRA-Conv and DoRA-Both showed no saving, since gradients must still flow back through the frozen linear layer and the later convolutions to reach Conv1.
 
-Time went the wrong way. Adaptation was 13 to 19% slower than full fine-tuning even though 79 to 95% fewer parameters were trained, likely because the adapted weight is rebuilt from $$W_0$$, $$A$$, $$B$$, and $$m$$ at every forward pass. Storage is mixed as well. The adapter-only files are only 4.6 to 20.8% of the full checkpoint, but using them requires the frozen base checkpoint. And so the stored total for an adapted model (412 to 476 KiB) is larger than a fully fine-tuned checkpoint (394.0 KiB). Adapter-only files only pay off if one base model serves many target domains.
+Adaptation was 13 to 19% slower than full fine-tuning even though 79 to 95% fewer parameters were trained, likely because the adapted weight is rebuilt from $$W_0$$, $$A$$, $$B$$, and $$m$$ at every forward pass. For storage, the adapter-only files are only 4.6 to 20.8% of the full checkpoint, but using them requires the frozen base checkpoint. And so the stored total for an adapted model (412 to 476 KiB) is larger than a fully fine-tuned checkpoint (394.0 KiB). Adapter-only files only pay off if one base model serves many target domains.
 
-The shared source training cost is separate from all of the above. Training the six FLEURS source models took $$1{,}937 \pm 282$$ seconds per seed (18 to 26 epochs at about 86 seconds per epoch) with a peak logged GPU memory of 1,099 MB. Every branch shares this cost, and it is not included in the adaptation times. Keep in mind too that these numbers come from one run per seed on a laptop GPU, so the small time differences between branches (seed-to-seed SD of 11 to 54 seconds) should be treated cautiously, and that PyTorch's allocator reports *allocated* memory, not reserved or system-level memory.
+Training the six FLEURS source models took $$1{,}937 \pm 282$$ seconds per seed (18 to 26 epochs at about 86 seconds per epoch) with a peak logged GPU memory of 1,099 MB. Every branch shares this cost, and it is not included in the adaptation times. These numbers come from one run per seed on a laptop GPU, so the small time differences between branches (seed-to-seed SD of 11 to 54 seconds) should be treated cautiously. Memory is the peak *allocated* by PyTorch's allocator, not reserved or system-level memory.
 
-So, is adaptation cheaper than retraining? For trainable parameters, yes. For memory, only when the convolutions are frozen. For time and total storage, no.
+In summary, adaptation was cheaper in trainable parameters, cheaper in memory only when the convolutions were frozen, and not cheaper in time or total storage.
 
 
 ## Limitations
 
-First, the comparison with full fine-tuning is not fair in the way that matters most. All methods used the same learning rate ($$10^{-2}$$) with no search. That value gave stable training for every adapter run but made full fine-tuning collapse in half of the seeds. A tuned learning rate (e.g., $$10^{-3}$$ or $$10^{-4}$$) might remove the collapses and let full fine-tuning match or exceed DoRA. Thus, I cannot claim that DoRA beats a tuned full fine-tuning baseline.
+First, full fine-tuning and DoRA were not tuned equally. All methods used the same learning rate ($$10^{-2}$$) with no search. That value gave stable training for every adapter run but made full fine-tuning collapse in half of the seeds. A tuned learning rate (e.g., $$10^{-3}$$ or $$10^{-4}$$) might remove the collapses and let full fine-tuning match or exceed DoRA. Thus, I cannot claim that DoRA beats a tuned full fine-tuning baseline.
 
-Second, my PLD split is not group-aware. Speaker IDs are available, but I split the clips randomly, so speakers may appear in both the train and test sets (FLEURS, in contrast, is speaker-isolated). Speaker identity may therefore be partly learnable from the training clips, which can inflate test macro-F1, including the many perfect $$1.000$$ scores. The 52 validation clips come from the same pool, so they share the problem. This means I cannot separate speaker memorization from genuine adaptation to speaking style.
+Second, my PLD split is not group-aware. Speaker IDs are available, but I split the clips randomly, so speakers may appear in both the train and test sets (FLEURS, in contrast, is speaker-isolated). Speaker identity may therefore be partly learnable from the training clips, which can inflate test macro-F1, including the many perfect $$1.000$$ scores. The 52 validation clips come from the same pool, so they have the same overlap. This means I cannot separate speaker memorization from genuine adaptation to speaking style.
 
-Third, the test set has only 56 clips and I used six seeds, and several runs hit the ceiling. I make no claim of statistical significance for any difference. I also did not use PLD validation macro-F1 to select checkpoints: every PLD branch simply keeps the last epoch, and the validation score was only logged. Finally, this is a small model on a single language pair, so the results may not carry over to larger models or other languages.
+Third, the test set has only 56 clips and I used six seeds, and several runs hit the ceiling. I make no claim of statistical significance for any difference. I also did not use PLD validation macro-F1 to select checkpoints: every PLD branch keeps the last epoch, and the validation score was only logged. Finally, this is a small model on a single language pair, so the results may not carry over to larger models or other languages.
 
 
 ## Points for Improvement and Future Direction
 
-Of course, this is a small-scale study, and its biggest flaw is also the easiest to fix. The most important next step is to give full fine-tuning the same tuning budget as the adapters, by sweeping its learning rate before comparing the two. A second, related fix is to sweep DoRA's rank and $$\alpha$$, which I fixed at $$4$$ and $$8$$. Since the smallest adapter performed second best, a different rank may shift the trade-off between accuracy and size. Beyond these, I need speaker-grouped splits and a larger spontaneous test set before saying anything about style adaptation versus speaker memorization. Larger models and other Philippine language pairs would then test whether any of this holds beyond a 100,866-parameter CNN.
+Of course, this is a small-scale study with several limitations. The most important next step is to give full fine-tuning the same tuning budget as the adapters, by sweeping its learning rate before comparing the two. A second, related fix is to sweep DoRA's rank and $$\alpha$$, which I fixed at $$4$$ and $$8$$. Since the smallest adapter performed second best, a different rank may shift the trade-off between accuracy and size. Beyond these, I need speaker-grouped splits and a larger spontaneous test set before saying anything about style adaptation versus speaker memorization. Larger models and other Philippine language pairs would then test whether any of this holds beyond a 100,866-parameter CNN.
 
 **A note on LLM assistance:** I used Claude (Anthropic) to debug my CNN and DoRA implementations, to find related literature, and to check my write-up against the course requirements. I checked the implementations by tracing operations and tensor shapes, and I confirmed that the logged trainable counts (16,394, 4,612, and 21,006) equal the closed-form adapter counts above.
 
-Nevertheless, I am quite proud of this project. It answered the original questions I had, and I certainly grew along the way. Some important learnings were:
+This project answered the questions I started with. Some important learnings were:
 
 - adapting **convolutional layers** with DoRA by flattening kernels into matrices
 - freezing a pretrained network and tracking **trainable parameters**, **peak GPU memory**, and **wall-clock time** for every run
@@ -193,7 +193,7 @@ Nevertheless, I am quite proud of this project. It answered the original questio
 - diagnosing **majority-class collapse** through confusion matrices, per-class precision and recall, and the macro-F1 floor
 - designing a comparison across **multiple seeds** and being honest about **speaker leakage**
 
-It also reinforced my current skills in **PyTorch**, **experimental design**, and **reporting results without hiding the failed runs**.
+It also reinforced my skills in **PyTorch** and **experimental design**.
 
 For now, based on my own results, it looks like my full fine-tuning baseline deserves a proper learning rate sweep!
 
