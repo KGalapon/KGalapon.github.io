@@ -193,6 +193,4 @@ Nevertheless, I am quite proud of this project. It answered the original questio
 
 It also reinforced my skills in **PyTorch** and **experimental design**.
 
-For now, based on my own results, it looks like my full fine-tuning baseline deserves a proper learning rate sweep!
-
 Thank you for reading!
