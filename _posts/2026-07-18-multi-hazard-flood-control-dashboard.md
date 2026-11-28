@@ -6,11 +6,13 @@ tags: ['Python', 'Streamlit', 'GeoPandas', 'Folium', 'Plotly', 'GIS', 'Spatial A
 math: true
 ---
 
+<!--
 <div style="width:100%; min-height:360px; display:flex; align-items:center; justify-content:center; border:2px dashed #ccc; border-radius:8px; background:#fafafa; margin-bottom:1.5rem;">
   <p style="color:#888; text-align:center; padding:1rem;">
-    🎥 <em>Video placeholder: embed a walkthrough of the dashboard here (a YouTube iframe like the one in my previous post works well).</em>
+    🎬 <em>Video placeholder: embed a walkthrough of the dashboard here (a YouTube iframe like the one in my previous post works well).</em>
   </p>
 </div>
+-->
 
 *Built together with Val Eltagonde.*
 
