@@ -1,0 +1,13 @@
+---
+---
+
+@import "main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+";
+
+/* custom styles */
+#sidebar .site-subtitle {
+  margin-bottom: 1.5rem;
+}
