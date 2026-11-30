@@ -12,7 +12,8 @@ I am interested in a career in machine learning research (or data science more b
 
 
 The frog doodle in the tab was drawn by my beautiful girlfriend, Caira. *We both love animals*.
+
 ![Frog icon](/assets/Media/favicon-192.png){: width="96" height="96" }
 
 #### Contact me:
-[Email](mailto:karlchestergalapon77@gmail.com), [LinkedIn] (https://www.linkedin.com/in/karl-chester-galapon-006625342/),[Github](https://github.com/KGalapon)
+[Email](mailto:karlchestergalapon77@gmail.com), [LinkedIn](https://www.linkedin.com/in/karl-chester-galapon-006625342/), [Github](https://github.com/KGalapon)
