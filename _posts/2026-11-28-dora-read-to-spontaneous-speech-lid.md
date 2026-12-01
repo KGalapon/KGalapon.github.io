@@ -1,14 +1,6 @@
----
-title: "DoRA Fine-Tuning for Spoken Language Identification: From Read to Spontaneous Filipino and Cebuano Speech"
-date: 2026-11-28
-categories: ['Project']
-tags: ['Python', 'PyTorch', 'Deep Learning', 'CNN', 'DoRA', 'Parameter-Efficient Fine-Tuning', 'Domain Shift', 'Speech', 'Language Identification']
-math: true
----
+I took a small **convolutional neural network** that tells Filipino and Cebuano apart from audio, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not only accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was my final project for CSCI 214: Pattern Recognition in my Data Science master’s program at Ateneo de Manila University.
 
-I took a small **convolutional neural network** that tells Filipino and Cebuano apart from audio, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not only accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was my final project for CSCI 214: Pattern Recognition in my Data Science master's program at Ateneo de Manila University.
-
-The headline result is that a classifier scoring a macro-F1 of **0.450** on spontaneous speech, barely above the **0.404** of always guessing the majority class, reached **0.966** after DoRA was applied to both its convolutional and linear layers, while training only **17.2%** of the adapted model's parameters. However, adaptation did not reduce training time, and it reduced peak memory only for DoRA-FC. You can reach me at **karlchestergalapon77@gmail.com** if you have questions about the project.
+The headline result is that a classifier scoring a macro-F1 of **0.450** on spontaneous speech, barely above the **0.404** of always guessing the majority class, reached **0.966** after DoRA was applied to both its convolutional and linear layers, while training only **17.2%** of the adapted model’s parameters. However, adaptation did not reduce training time, and it reduced peak memory only for DoRA-FC. You can reach me at **karlchestergalapon77@gmail.com** if you have questions about the project, and the code is available on [GitHub](https://github.com/KGalapon/KGalapon.github.io).
 
 I started with a few questions:
 
@@ -19,7 +11,6 @@ I started with a few questions:
 Most openly available Philippine speech is **read speech**: speakers read prepared sentences at a steady pace in quiet, controlled conditions. Deployed systems (e.g., voice assistants, captioning tools), however, must handle **spontaneous speech**, where the speaking rate varies and articulation is less careful. Labeled spontaneous Philippine speech is scarce. Thus, a practical option is to pretrain on abundant read speech and adapt to a small spontaneous set.
 
 Training and deploying AI consumes a significant amount of electricity ([IEA, 2025](https://www.iea.org/reports/energy-and-ai)), so I wanted to ask whether **adaptation can be cheaper than retraining**. Fewer trainable parameters do not automatically imply less time, memory, or energy, because frozen operations still run and may still propagate gradients. I therefore used GPU memory, time, and checkpoint size as proxies for resource use. Adaptation also does not remove the cost of training the source model in the first place, which I report separately. And this is a small-scale illustrative experiment, not a statement about training LLMs in data centers.
-
 
 ## Datasets and Preprocessing
 
@@ -43,25 +34,23 @@ Audio is converted to a **log-mel spectrogram** and fixed to a $$1 \times 128 \t
 
 Above is the log-mel spectrogram of one 10-second recording. The bright, stacked bands are voiced speech, and the dark gaps are pauses between phrases.
 
-
 ## CNN Classifier and Source Training
 
 I deliberately used a small CNN so that full fine-tuning, adapter-only fine-tuning, and every resource measurement could be repeated across six seeds on a single laptop GPU (an RTX 3050 Ti with 4 GB of VRAM). The network is three convolution + ReLU blocks, the first two followed by max-pooling and the third by adaptive average pooling, then a flatten, and one fully connected layer that outputs two logits. It is trained with cross-entropy and has **100,866** parameters.
 
-| Layer | Output shape | Parameters |
-|---|---|---|
-| Input log-mel | 1×128×313 | - |
-| Conv1 (32) + ReLU + MaxPool | 32×64×156 | 320 |
-| Conv2 (64) + ReLU + MaxPool | 64×32×78 | 18,496 |
-| Conv3 (128) + ReLU + AdaptiveAvgPool | 128×4×8 | 73,856 |
-| Flatten | 4096 | - |
-| FC (logits) | 2 | 8,194 |
-| **Total** | | **100,866** |
+| Layer                                | Output shape | Parameters  |
+| ------------------------------------ | ------------ | ----------- |
+| Input log-mel                        | 1×128×313    | -           |
+| Conv1 (32) + ReLU + MaxPool          | 32×64×156    | 320         |
+| Conv2 (64) + ReLU + MaxPool          | 64×32×78     | 18,496      |
+| Conv3 (128) + ReLU + AdaptiveAvgPool | 128×4×8      | 73,856      |
+| Flatten                              | 4096         | -           |
+| FC (logits)                          | 2            | 8,194       |
+| **Total**                            |              | **100,866** |
 
 All convolutions use $$3 \times 3$$ kernels with padding $$1$$. There are no normalization layers and no dropout, so these four layers account for every parameter.
 
 For each seed, I first trained the CNN on FLEURS using **Adam** (learning rate $$3 \times 10^{-4}$$, batch size 64, at most 50 epochs). I applied spectrogram masking during training, zeroing 24 random frequency bins and 40 random time frames, so that the model cannot rely on any single frequency region or time segment. I also used early stopping with a patience of 10 on validation macro-F1 and kept the best checkpoint. The six resulting source models reach a macro-F1 of $$0.721 \pm 0.070$$ on the FLEURS test set (accuracy $$0.733 \pm 0.076$$).
-
 
 ## DoRA Adapters
 
@@ -85,17 +74,16 @@ I built three adapter-only branches. **DoRA-FC** adapts only the linear layer (1
 
 ### Experiments and Training Protocol
 
-Each seed's source checkpoint is copied into every branch, and each branch is compared against three baselines:
+Each seed’s source checkpoint is copied into every branch, and each branch is compared against three baselines:
 
-| ID | Method | Description |
-|---|---|---|
-| B1 | Source, no adaptation | FLEURS-trained CNN evaluated directly on the PLD test set |
-| B2 | Scratch on PLD | Same CNN trained from random initialization on PLD train |
-| B3 | Full fine-tuning | All 100,866 parameters updated, starting from the source checkpoint |
-| - | DoRA-FC / DoRA-Conv / DoRA-Both | Adapter-only training as described above |
+| ID | Method                          | Description                                                         |
+| --- | ------------------------------- | ------------------------------------------------------------------- |
+| B1 | Source, no adaptation           | FLEURS-trained CNN evaluated directly on the PLD test set           |
+| B2 | Scratch on PLD                  | Same CNN trained from random initialization on PLD train            |
+| B3 | Full fine-tuning                | All 100,866 parameters updated, starting from the source checkpoint |
+| -  | DoRA-FC / DoRA-Conv / DoRA-Both | Adapter-only training as described above                            |
 
 All PLD branches use the same train/validation split, a batch size of 16, a learning rate of $$10^{-2}$$, 60 epochs (1,800 optimizer steps), no augmentation, and the same hardware. There is no early stopping and no hyperparameter search: one configuration per method. The checkpoint at the final epoch is the one evaluated on the test set. I ran six seeds (42, 8, 6, 39, 72, 86), and every run is reported. None was discarded.
-
 
 ## Results
 
@@ -107,27 +95,27 @@ The six source models average a macro-F1 of $$0.721$$ on FLEURS but only **0.450
 
 Test performance on the 56-clip PLD spontaneous test set, mean ± sample standard deviation over six seeds. Majority-class prediction gives an accuracy of $$0.679$$ and a macro-F1 of $$0.404$$.
 
-| Method | Macro-F1 | Accuracy |
-|---|---|---|
-| B1: Source model, no adaptation | 0.450 ± 0.032 | 0.485 ± 0.050 |
-| B2: Full training on PLD from scratch | 0.459 ± 0.134 | 0.690 ± 0.029 |
-| B3: Full fine-tuning from source | 0.695 ± 0.319 | 0.833 ± 0.170 |
-| DoRA on FC layer only | 0.567 ± 0.025 | 0.598 ± 0.027 |
-| DoRA on Conv layers only | 0.924 ± 0.132 | 0.929 ± 0.126 |
-| **DoRA on Conv + FC** | **0.966 ± 0.045** | **0.970 ± 0.040** |
+| Method                                | Macro-F1          | Accuracy          |
+| ------------------------------------- | ----------------- | ----------------- |
+| B1: Source model, no adaptation       | 0.450 ± 0.032     | 0.485 ± 0.050     |
+| B2: Full training on PLD from scratch | 0.459 ± 0.134     | 0.690 ± 0.029     |
+| B3: Full fine-tuning from source      | 0.695 ± 0.319     | 0.833 ± 0.170     |
+| DoRA on FC layer only                 | 0.567 ± 0.025     | 0.598 ± 0.027     |
+| DoRA on Conv layers only              | 0.924 ± 0.132     | 0.929 ± 0.126     |
+| **DoRA on Conv + FC**                 | **0.966 ± 0.045** | **0.970 ± 0.040** |
 
 Per-seed macro-F1 values behind those means (values of $$0.404$$ are majority-class collapses):
 
-| Seed | FLEURS | B1 | B2 | B3 | DoRA-FC | DoRA-Conv | DoRA-Both |
-|---|---|---|---|---|---|---|---|
-| 42 | 0.757 | 0.481 | 0.404 | 1.000 | 0.594 | 1.000 | 0.899 |
-| 8 | 0.624 | 0.447 | 0.404 | 0.404 | 0.572 | 1.000 | 0.979 |
-| 6 | 0.787 | 0.469 | 0.733 | 1.000 | 0.563 | 1.000 | 1.000 |
-| 39 | 0.666 | 0.442 | 0.404 | 0.404 | 0.589 | 0.922 | 1.000 |
-| 72 | 0.697 | 0.469 | 0.404 | 0.404 | 0.563 | 0.958 | 1.000 |
-| 86 | 0.796 | 0.392 | 0.404 | 0.958 | 0.524 | 0.663 | 0.920 |
-| **Mean** | 0.721 | 0.450 | 0.459 | 0.695 | 0.567 | 0.924 | 0.966 |
-| **SD** | 0.070 | 0.032 | 0.134 | 0.319 | 0.025 | 0.132 | 0.045 |
+| Seed     | FLEURS | B1    | B2    | B3    | DoRA-FC | DoRA-Conv | DoRA-Both |
+| -------- | ------ | ----- | ----- | ----- | ------- | --------- | --------- |
+| 42       | 0.757  | 0.481 | 0.404 | 1.000 | 0.594   | 1.000     | 0.899     |
+| 8        | 0.624  | 0.447 | 0.404 | 0.404 | 0.572   | 1.000     | 0.979     |
+| 6        | 0.787  | 0.469 | 0.733 | 1.000 | 0.563   | 1.000     | 1.000     |
+| 39       | 0.666  | 0.442 | 0.404 | 0.404 | 0.589   | 0.922     | 1.000     |
+| 72       | 0.697  | 0.469 | 0.404 | 0.404 | 0.563   | 0.958     | 1.000     |
+| 86       | 0.796  | 0.392 | 0.404 | 0.958 | 0.524   | 0.663     | 0.920     |
+| **Mean** | 0.721  | 0.450 | 0.459 | 0.695 | 0.567   | 0.924     | 0.966     |
+| **SD**   | 0.070  | 0.032 | 0.134 | 0.319 | 0.025   | 0.132     | 0.045     |
 
 ### Full Fine-Tuning and Scratch Training
 
@@ -137,7 +125,7 @@ The confusion matrices for seed 39 are shown below (rows are the true class, col
 
 ![plot](/assets/Media/DoRA_Read_to_Spontaneous_LID/seed_39_confusion.png)
 
-B2 and B3 predict Cebuano for all 56 clips, which is the majority-class collapse, and the unadapted source model is close to chance on both classes. DoRA-FC shows the opposite bias. It predicts Filipino for 39 of 56 clips and misclassifies 22 of the 38 Cebuano clips. DoRA-Conv's only errors are 4 Cebuano clips predicted as Filipino, and DoRA-Both makes no errors. I only show seed 39 here, so treat it as an illustration and not a summary of all runs.
+B2 and B3 predict Cebuano for all 56 clips, which is the majority-class collapse, and the unadapted source model is close to chance on both classes. DoRA-FC shows the opposite bias. It predicts Filipino for 39 of 56 clips and misclassifies 22 of the 38 Cebuano clips. DoRA-Conv’s only errors are 4 Cebuano clips predicted as Filipino, and DoRA-Both makes no errors. I only show seed 39 here, so treat it as an illustration and not a summary of all runs.
 
 ### Adapter-Only Training
 
@@ -145,30 +133,44 @@ No DoRA run collapsed to the majority class. DoRA-FC improved only modestly ($$0
 
 ### Full Fine-Tuning Versus DoRA
 
-However, stability is not the same as accuracy. On the three seeds where full fine-tuning did not collapse (42, 6, 86), it scored $$1.000$$, $$1.000$$, and $$0.958$$, which matches or exceeds DoRA-Both's $$0.899$$, $$1.000$$, and $$0.920$$ on the same seeds. Thus, the higher DoRA mean comes from stability under a fixed learning rate, not from higher peak accuracy. DoRA approximately matched the successful full fine-tuning runs without any of the collapses, but it did not outperform full fine-tuning.
+However, stability is not the same as accuracy. On the three seeds where full fine-tuning did not collapse (42, 6, 86), it scored $$1.000$$, $$1.000$$, and $$0.958$$, which matches or exceeds DoRA-Both’s $$0.899$$, $$1.000$$, and $$0.920$$ on the same seeds. Thus, the higher DoRA mean comes from stability under a fixed learning rate, not from higher peak accuracy. DoRA approximately matched the successful full fine-tuning runs without any of the collapses, but it did not outperform full fine-tuning.
 
 DoRA was more stable, not better.
 
+### Training Curves
+
+![plot](/assets/Media/DoRA_Read_to_Spontaneous_LID/loss_curves_all_seeds.png)
+
+Each panel above shows training loss (blue) and validation loss (orange) for one method, with thin lines for individual seeds, a bold line for the mean, and a band of ±1 standard deviation. The B1 panel is different from the rest. The source model is never trained on PLD, so its curves come from the FLEURS pretraining run (stopped early after 18 to 26 epochs). The other five panels cover the 60 PLD epochs, with validation loss computed on the 52 held-out PLD clips.
+
+The source curves show how quickly the read-speech model overfits. Training loss falls steadily from about 0.63 to 0.17, but validation loss is noisy and drifts upward after roughly epoch 12, with single seeds spiking above 1.75. This suggests that even within read speech, the model fits its training speakers better than it generalizes to new ones. However, early stopping tracked validation macro-F1 and not validation loss, so the kept checkpoints were chosen on a different signal from the one plotted here.
+
+The baseline panels make the collapses visible. In B2 and B3, the seeds that collapsed sit on a flat line near 0.68 in both training and validation loss for all 60 epochs, which is roughly what a model that only outputs the class prior would score. The seeds that did train break away from it: seed 6 in B2 drops to a loss near 0.4, and the three successful B3 seeds fall close to zero. Both baselines also start with a very large first-epoch loss (up to about 1.2 for B2 and 3.4 for B3), consistent with a learning rate of $$10^{-2}$$ being aggressive, especially when every weight is trainable. Thus, the mean curves for B2 and B3, which end near 0.63 and 0.36, average a flat line with a few real trajectories and do not describe any single run.
+
+The DoRA panels look different. No seed stays on the flat line, which matches the absence of collapses in the table. DoRA-FC drops quickly to about 0.6 within five epochs and then barely moves, ending near 0.55 in training loss and 0.57 in validation loss, which fits the earlier suggestion that the shift lives in the convolutional features and not in the head. DoRA-Conv and DoRA-Both are slower. Some seeds stay near 0.65 for the first 8 to 16 epochs and then drop abruptly, while others decline gradually, so the smooth mean hides a wide band. By epoch 60 the mean training loss is about 0.15 for DoRA-Conv and 0.07 for DoRA-Both, and one DoRA-Conv seed is still near 0.46, probably the weak seed 86. Neither mean has clearly flattened (DoRA-Both is still falling and DoRA-Conv is only starting to level off), so 60 epochs may have cut some seeds short, although I did not test this.
+
+Validation loss also tracks training loss closely in these two branches (within about 0.15 for the means), unlike in B1, so I see no sign of overfitting within PLD. However, because I split PLD randomly and not by speaker, a small gap is also what speaker leakage would produce, and the curves cannot separate the two. The successful B3 seeds also reach near-zero training loss well before either DoRA branch does, which fits the earlier finding that DoRA matched but did not beat full fine-tuning.
+
+DoRA was slower, but it never stalled.
 
 ## Parameter and Resource Costs
 
 Parameter counts are exact. Peak memory is the maximum logged `max_memory_allocated` over epochs, adaptation time is the sum of the logged per-epoch times over 60 epochs (mean ± SD over six seeds), and checkpoint sizes are computed from parameter counts at 4 bytes per float32 value (not measured on disk).
 
-| Method | Trainable (% of total) | Reduction vs. full | Peak mem (MB) | Time (s) | Adapter-only file (KiB) | Adapter + base (KiB) |
-|---|---|---|---|---|---|---|
-| Full fine-tuning | 100,866 (100%) | - | 293 | 851 ± 19 | n/a | 394.0 |
-| DoRA-FC | 16,394 (14.0%) | 83.7% | 183 | 966 ± 36 | 64.0 | 458.0 |
-| DoRA-Conv | 4,612 (4.4%) | 95.4% | 293 | 1009 ± 21 | 18.0 | 412.0 |
-| DoRA-Both | 21,006 (17.2%) | 79.2% | 293 | 961 ± 54 | 82.1 | 476.1 |
+| Method           | Trainable (% of total) | Reduction vs. full | Peak mem (MB) | Time (s)  | Adapter-only file (KiB) | Adapter + base (KiB) |
+| ---------------- | ---------------------- | ------------------ | ------------- | --------- | ----------------------- | -------------------- |
+| Full fine-tuning | 100,866 (100%)         | -                  | 293           | 851 ± 19  | n/a                     | 394.0                |
+| DoRA-FC          | 16,394 (14.0%)         | 83.7%              | 183           | 966 ± 36  | 64.0                    | 458.0                |
+| DoRA-Conv        | 4,612 (4.4%)           | 95.4%              | 293           | 1009 ± 21 | 18.0                    | 412.0                |
+| DoRA-Both        | 21,006 (17.2%)         | 79.2%              | 293           | 961 ± 54  | 82.1                    | 476.1                |
 
 Trainable parameters fell by 79 to 95% relative to full fine-tuning, and the smallest adapter (DoRA-Conv, 4,612 parameters) also had the second-best mean macro-F1. Peak memory, however, fell only for DoRA-FC (183 MB vs. 293 MB, about 37% less). This is because the backward pass stops at the linear layer, so no activation gradients or optimizer state are needed for the frozen convolutional stack. DoRA-Conv and DoRA-Both showed no saving, since gradients must still flow back through the frozen linear layer and the later convolutions to reach Conv1.
 
 Adaptation was 13 to 19% slower than full fine-tuning even though 79 to 95% fewer parameters were trained, likely because the adapted weight is rebuilt from $$W_0$$, $$A$$, $$B$$, and $$m$$ at every forward pass. For storage, the adapter-only files are only 4.6 to 20.8% of the full checkpoint, but using them requires the frozen base checkpoint. And so the stored total for an adapted model (412 to 476 KiB) is larger than a fully fine-tuned checkpoint (394.0 KiB). Adapter-only files only pay off if one base model serves many target domains.
 
-Training the six FLEURS source models took $$1{,}937 \pm 282$$ seconds per seed (18 to 26 epochs at about 86 seconds per epoch) with a peak logged GPU memory of 1,099 MB. Every branch shares this cost, and it is not included in the adaptation times. These numbers come from one run per seed on a laptop GPU, so the small time differences between branches (seed-to-seed SD of 11 to 54 seconds) should be treated cautiously. Memory is the peak *allocated* by PyTorch's allocator, not reserved or system-level memory.
+Training the six FLEURS source models took $$1{,}937 \pm 282$$ seconds per seed (18 to 26 epochs at about 86 seconds per epoch) with a peak logged GPU memory of 1,099 MB. Every branch shares this cost, and it is not included in the adaptation times. These numbers come from one run per seed on a laptop GPU, so the small time differences between branches (seed-to-seed SD of 11 to 54 seconds) should be treated cautiously. Memory is the peak *allocated* by PyTorch’s allocator, not reserved or system-level memory.
 
 In summary, adaptation was cheaper in trainable parameters, cheaper in memory only when the convolutions were frozen, and not cheaper in time or total storage.
-
 
 ## Limitations
 
@@ -178,10 +180,9 @@ Second, my PLD split is not group-aware. Speaker IDs are available, but I split 
 
 Third, the test set has only 56 clips and I used six seeds, and several runs hit the ceiling. I make no claim of statistical significance for any difference. I also did not use PLD validation macro-F1 to select checkpoints: every PLD branch keeps the last epoch, and the validation score was only logged. Finally, this is a small model on a single language pair, so the results may not carry over to larger models or other languages.
 
-
 ## Points for Improvement and Future Direction
 
-Of course, this is a small-scale study with several limitations. The most important next step is to give full fine-tuning the same tuning budget as the adapters, by sweeping its learning rate before comparing the two. A second, related fix is to sweep DoRA's rank and $$\alpha$$, which I fixed at $$4$$ and $$8$$. Since the smallest adapter performed second best, a different rank may shift the trade-off between accuracy and size. Beyond these, I need speaker-grouped splits and a larger spontaneous test set before saying anything about style adaptation versus speaker memorization. Larger models and other Philippine language pairs would then test whether any of this holds beyond a 100,866-parameter CNN.
+Of course, this is a small-scale study with several limitations. The most important next step is to give full fine-tuning the same tuning budget as the adapters, by sweeping its learning rate before comparing the two. A second, related fix is to sweep DoRA’s rank and $$\alpha$$, which I fixed at $$4$$ and $$8$$. Since the smallest adapter performed second best, a different rank may shift the trade-off between accuracy and size. The loss curves suggest a third: because the DoRA-Both mean loss is still falling at epoch 60, a longer schedule, or checkpoint selection on validation macro-F1, is worth testing. Beyond these, I need speaker-grouped splits and a larger spontaneous test set before saying anything about style adaptation versus speaker memorization. Larger models and other Philippine language pairs would then test whether any of this holds beyond a 100,866-parameter CNN.
 
 Nevertheless, I am quite proud of this project. It answered the original questions I had, and I certainly grew along the way. Some important learnings were:
 
