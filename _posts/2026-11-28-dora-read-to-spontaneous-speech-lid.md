@@ -143,7 +143,7 @@ No DoRA run collapsed to the majority class. DoRA-FC improved only modestly ($$0
 
 However, stability is not the same as accuracy. On the three seeds where full fine-tuning did not collapse (42, 6, 86), it scored $$1.000$$, $$1.000$$, and $$0.958$$, which matches or exceeds DoRA-Both’s $$0.899$$, $$1.000$$, and $$0.920$$ on the same seeds. Thus, the higher DoRA mean comes from stability under a fixed learning rate, not from higher peak accuracy. DoRA approximately matched the successful full fine-tuning runs without any of the collapses, but it did not outperform full fine-tuning.
 
-DoRA was more stable, not better.
+DoRA was more stable, not better. However, the DoRA runs were comparable to the successful full fine-tuning runs.
 
 ### Training Curves
 
