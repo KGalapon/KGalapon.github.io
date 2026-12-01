@@ -1,7 +1,6 @@
 ---
 title: "DoRA Fine-Tuning for Spoken Language Identification: From Read to Spontaneous Filipino and Cebuano Speech"
 date: 2026-11-28 00:00:00 +0000
-last_modified_at: 2026-12-01 00:00:00 +0000
 categories: [Project]
 tags: [Python, PyTorch, Deep Learning, CNN, DoRA, Parameter-Efficient Fine-Tuning, Domain Shift, Speech, Language Identification]
 math: true
