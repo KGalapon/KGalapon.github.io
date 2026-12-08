@@ -8,6 +8,9 @@ image:
   path: https://img.youtube.com/vi/tP5oP3EMXc0/maxresdefault.jpg
   alt: Demo video of the Data Analyst Job Statistics Dashboard
 ---
+<style>
+  .preview-img { display: none; }
+</style>
 
 <iframe width="100%" height="400" 
     src="https://www.youtube.com/embed/tP5oP3EMXc0" 
