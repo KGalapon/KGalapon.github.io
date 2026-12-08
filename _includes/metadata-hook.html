@@ -1,0 +1,228 @@
+{%- comment -%}
+  Welcome section on top of the home page (first page only).
+  The hero is inserted above the post list by the script below. On screens wide enough
+  to show the sidebar, the big photo moves into the sidebar avatar as the page is scrolled.
+{%- endcomment -%}
+{% if page.layout == 'home' and paginator.page == 1 %}
+  {%- capture hero_avatar -%}{% include media-url.html src=site.avatar %}{%- endcapture -%}
+
+  <style>
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    #home-hero {
+      min-height: calc(100vh - 7rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1rem;
+      margin-bottom: 1.5rem;
+    }
+    #home-hero .hero-avatar-slot {
+      width: 11rem;
+      height: 11rem;
+      flex: none;
+    }
+    #hero-avatar {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      box-shadow: var(--avatar-border-color) 0 0 0 3px;
+    }
+    #home-hero h1 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 2.1rem;
+      text-align: center;
+    }
+    #home-hero .hero-lead {
+      max-width: 38rem;
+      text-align: center;
+      margin: 0 auto 1rem;
+    }
+    #home-hero .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    #home-hero .hero-links a {
+      border: 1px solid var(--btn-border-color);
+      border-radius: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border-bottom: 1px solid var(--btn-border-color);
+    }
+    #home-hero .hero-section {
+      width: 100%;
+      max-width: 44rem;
+      margin-bottom: 1.5rem;
+    }
+    #home-hero .hero-section h2 {
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted-color);
+      margin: 0 0 0.75rem;
+    }
+    #home-hero .hero-item {
+      border-left: 3px solid var(--main-border-color);
+      padding: 0.1rem 0 0.1rem 1rem;
+      margin-bottom: 1rem;
+    }
+    #home-hero .hero-item .role { font-weight: 600; }
+    #home-hero .hero-item .role a { border-bottom: none; margin-left: 0.3rem; font-size: 0.85rem; font-weight: 400; }
+    #home-hero .hero-item .meta { color: var(--text-muted-color); font-size: 0.85rem; }
+    #home-hero .hero-item p { margin: 0.35rem 0 0; font-size: 0.95rem; }
+    #home-hero .hero-scroll {
+      margin-top: auto;
+      padding-top: 1rem;
+      text-align: center;
+      text-decoration: none;
+      border-bottom: none;
+      color: var(--text-muted-color);
+    }
+    #home-hero .hero-scroll i { display: block; margin-top: 0.25rem; animation: hero-bounce 1.6s infinite; }
+    @media (prefers-reduced-motion: reduce) { #home-hero .hero-scroll i { animation: none; } }
+    @keyframes hero-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+    #projects-heading {
+      scroll-margin-top: 4rem;
+      font-size: 1.4rem;
+      margin: 0 0 1rem;
+    }
+    /* while the hero photo is in the page, the sidebar avatar stays hidden */
+    html.hero-active #sidebar #avatar { opacity: 0; }
+  </style>
+
+  <template id="home-hero-template">
+    <section id="home-hero">
+      <div class="hero-avatar-slot" id="hero-avatar-slot">
+        <img id="hero-avatar" src="{{ hero_avatar | strip }}" alt="Karl Chester Galapon">
+      </div>
+
+      <h1>Hi, I'm Karl!</h1>
+      <p class="hero-lead">
+        I am a Data Science Master's student at Ateneo de Manila University, and this blog is where I write up my
+        projects. I am open to full-time, part-time, or internship roles in machine learning research, applied
+        machine learning, and data science.
+      </p>
+      <p class="hero-links">
+        <a href="https://www.linkedin.com/in/karl-chester-galapon-006625342/" target="_blank" rel="noopener"><i class="fab fa-linkedin fa-fw"></i> LinkedIn</a>
+        <a href="https://github.com/KGalapon" target="_blank" rel="noopener"><i class="fab fa-github fa-fw"></i> GitHub</a>
+        <a href="mailto:karlchestergalapon77@gmail.com"><i class="fas fa-envelope fa-fw"></i> Email</a>
+        <a href="{{ '/about/' | relative_url }}"><i class="fas fa-info-circle fa-fw"></i> About</a>
+      </p>
+
+      <div class="hero-section">
+        <h2>Experience</h2>
+        <div class="hero-item">
+          <div class="role">Quantitative Research Intern, Phitopolis</div>
+          <div class="meta">April 2026 – June 2026</div>
+          <p>
+            Improved how a production pipeline groups more than 2,000 financial signals for equity models, with new
+            similarity measures, graph-based clustering, and 11 quality metrics that replaced a manual hyperparameter
+            search. In-sample Sharpe ratios across ten alpha models rose from negative to above 1.2.
+          </p>
+        </div>
+        <div class="hero-item">
+          <div class="role">Quantitative Research Intern, Phitopolis</div>
+          <div class="meta">June 2025 – August 2025</div>
+          <p>
+            Built features for return forecasting from communities detected in stock return correlation networks, and
+            implemented financial models from the literature in Python.
+          </p>
+        </div>
+        <div class="hero-item">
+          <div class="role">Student Assistant/Intern, Coastal Cities at Risk Philippines <a href="https://www.facebook.com/CCARinthePhilippines" target="_blank" rel="noopener" aria-label="Coastal Cities at Risk Philippines on Facebook"><i class="fas fa-globe"></i></a></div>
+          <div class="meta">June 2024 – September 2024</div>
+          <p>
+            Gathered and analyzed more than 1,000 records from sources such as UN DESA and the Philippine Statistics
+            Authority for sociological research reports, and made the charts and summaries in them with pandas,
+            Seaborn, and Excel.
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-section">
+        <h2>Education</h2>
+        <div class="hero-item">
+          <div class="role">Master in Data Science, Ateneo de Manila University</div>
+          <div class="meta">June 2026 – Present</div>
+        </div>
+        <div class="hero-item">
+          <div class="role">BS Applied Mathematics, Ateneo de Manila University</div>
+          <div class="meta">August 2022 – May 2026 · GPA 3.92/4.00 (Summa Cum Laude)</div>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#projects-heading">
+        Scroll down for my projects
+        <i class="fas fa-chevron-down"></i>
+      </a>
+    </section>
+    <h2 id="projects-heading">Projects</h2>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var tpl = document.getElementById('home-hero-template');
+      var list = document.getElementById('post-list');
+      if (!tpl || !list) return;
+      list.parentNode.insertBefore(tpl.content.cloneNode(true), list);
+
+      var slot = document.getElementById('hero-avatar-slot');
+      var img = document.getElementById('hero-avatar');
+      var target = document.querySelector('#sidebar #avatar');
+      var root = document.documentElement;
+      var wide = window.matchMedia('(min-width: 992px)');
+      if (!slot || !img || !target) return;
+
+      function reset() {
+        root.classList.remove('hero-active');
+        img.removeAttribute('style');
+      }
+
+      function update() {
+        if (!wide.matches) { reset(); return; }
+        var s = slot.getBoundingClientRect();
+        var t = target.getBoundingClientRect();
+        var D = Math.max(240, s.height * 1.5);
+        var p = Math.min(1, Math.max(0, window.scrollY / D));
+        var e = p * p * (3 - 2 * p);
+
+        if (p >= 1) {
+          /* landed: show the real sidebar avatar */
+          root.classList.remove('hero-active');
+          img.style.visibility = 'hidden';
+          return;
+        }
+        root.classList.add('hero-active');
+        img.style.visibility = 'visible';
+        img.style.position = 'fixed';
+        img.style.zIndex = '1000';
+        img.style.left = (s.left + (t.left - s.left) * e) + 'px';
+        img.style.top = (s.top + (t.top - s.top) * e) + 'px';
+        img.style.width = (s.width + (t.width - s.width) * e) + 'px';
+        img.style.height = (s.height + (t.height - s.height) * e) + 'px';
+      }
+
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () { ticking = false; update(); });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      window.addEventListener('load', update);
+      if (wide.addEventListener) wide.addEventListener('change', update);
+      update();
+    });
+  </script>
+{% endif %}
