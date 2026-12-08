@@ -1,0 +1,14 @@
+## The keys (karl, miguel, val) are what you list under `authors:` in a post's front matter.
+## `name` is shown in the post header; `url` (optional) turns the name into a link.
+
+karl:
+  name: Karl Chester Galapon
+  url: https://github.com/KGalapon
+
+miguel:
+  name: Miguel Antonio Germar
+  url: https://github.com/MiguelAHG
+
+val:
+  name: Val Allen Eltagonde
+  url: https://github.com/eltgnd
