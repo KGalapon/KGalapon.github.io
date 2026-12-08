@@ -4,6 +4,8 @@ date: 2026-07-18
 categories: ['Project']
 tags: ['Python', 'Streamlit', 'GeoPandas', 'Folium', 'Plotly', 'GIS', 'Spatial Analysis', 'Data Engineering', 'Public Policy']
 math: true
+image:
+  path: /assets/Media/Multi_Hazard_Flood_Control_Dashboard/choropleth.png
 ---
 
 <!--
@@ -13,7 +15,9 @@ math: true
   </p>
 </div>
 -->
-
+<style>
+  .preview-img { display: none; }
+</style>
 *Built together with Val Eltagonde.*
 
 Val Eltagonde and I built a dashboard that overlays PAGASA/Project NOAH's storm surge, flood, and landslide hazard layers with the Department of Public Works and Highways' flood control project records. It covers the five provinces that make up the Greater Manila Area (Metro Manila, Bulacan, Cavite, Laguna, and Rizal, together known as "NCR Plus"). The [code is on GitHub](https://github.com/KGalapon/Multi-Hazard-Map-NOAH-Flood-Control-Projects). 
