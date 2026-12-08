@@ -10,7 +10,7 @@ image:
   alt: Detections of YOLOv8n, GDIP-YOLO, and SpaGate-YOLO on foggy VOC, RTTS, and XWOD fog images
 ---
 
-*By Karl Chester Galapon ([GitHub](https://github.com/KGalapon), [LinkedIn](https://www.linkedin.com/in/karl-chester-galapon-006625342/), [Blog](https://kgalapon.github.io/)), Miguel Antonio Germar ([GitHub](https://github.com/MiguelAHG), [LinkedIn](https://www.linkedin.com/in/migs-germar/), [Blog](https://miguelahg.github.io/migs-germar-data-science-blog/)), and Val Allen Eltagonde ([GitHub](https://github.com/eltgnd), [LinkedIn](https://www.linkedin.com/in/val-eltagonde), [Blog](https://eltgnd.github.io/))*
+*Built jointly by Karl Chester Galapon ([GitHub](https://github.com/KGalapon), [LinkedIn](https://www.linkedin.com/in/karl-chester-galapon-006625342/), [Blog](https://kgalapon.github.io/)), Miguel Antonio Germar ([GitHub](https://github.com/MiguelAHG), [LinkedIn](https://www.linkedin.com/in/migs-germar/), [Blog](https://miguelahg.github.io/migs-germar-data-science-blog/)), and Val Allen Eltagonde ([GitHub](https://github.com/eltgnd), [LinkedIn](https://www.linkedin.com/in/val-eltagonde), [Blog](https://eltgnd.github.io/))*
 
 ![One foggy image through SpaGate-YOLO (the operator outputs are illustrative reconstructions)](/assets/Media/SpaGate_YOLO/pipeline.png)
 _One foggy image through SpaGate-YOLO (the operator outputs are illustrative reconstructions)_
