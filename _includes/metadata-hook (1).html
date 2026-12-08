@@ -1,0 +1,343 @@
+{%- comment -%}
+  Welcome section on top of the home page (first page only).
+  The hero is inserted above the post list by the script below. On screens wide enough
+  to show the sidebar, the big photo moves into the sidebar avatar as the page is scrolled.
+{%- endcomment -%}
+{% if page.layout == 'home' and paginator.page == 1 %}
+  {%- capture hero_avatar -%}{% include media-url.html src=site.avatar %}{%- endcapture -%}
+
+  <style>
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    #home-hero {
+      min-height: calc(100vh - 7rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 0 1rem;
+      margin-bottom: 1.5rem;
+    }
+    #home-hero .hero-avatar-slot {
+      width: 11rem;
+      height: 11rem;
+      flex: none;
+    }
+    #hero-avatar {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      box-shadow: var(--avatar-border-color) 0 0 0 3px;
+    }
+    #home-hero h1 {
+      margin: 1.25rem 0 0.5rem;
+      font-size: 2.1rem;
+      text-align: center;
+    }
+    #home-hero .hero-lead {
+      max-width: 38rem;
+      text-align: center;
+      margin: 0 auto 1rem;
+    }
+    #home-hero .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    #home-hero .hero-links a {
+      border: 1px solid var(--btn-border-color);
+      border-radius: 0.4rem;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.85rem;
+      text-decoration: none;
+      border-bottom: 1px solid var(--btn-border-color);
+    }
+    #home-hero .hero-section {
+      width: 100%;
+      max-width: 44rem;
+      margin-bottom: 1.5rem;
+    }
+    #home-hero .hero-section h2 {
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted-color);
+      margin: 0 0 0.75rem;
+    }
+    #home-hero .hero-item {
+      border-left: 3px solid var(--main-border-color);
+      padding: 0.1rem 0 0.1rem 1rem;
+      margin-bottom: 1rem;
+    }
+    #home-hero .hero-item .role { font-weight: 600; }
+    #home-hero .hero-item .role a { border-bottom: none; margin-left: 0.3rem; font-size: 0.85rem; font-weight: 400; }
+    #home-hero .hero-item .meta { color: var(--text-muted-color); font-size: 0.85rem; }
+    #home-hero .hero-item p { margin: 0.35rem 0 0; font-size: 0.95rem; }
+    #home-hero .hero-scroll {
+      margin-top: auto;
+      padding-top: 1rem;
+      text-align: center;
+      text-decoration: none;
+      border-bottom: none;
+      color: var(--text-muted-color);
+    }
+    #home-hero .hero-scroll i { display: block; margin-top: 0.25rem; animation: hero-bounce 1.6s infinite; }
+    @media (prefers-reduced-motion: reduce) { #home-hero .hero-scroll i { animation: none; } }
+    @keyframes hero-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+    #projects-heading {
+      scroll-margin-top: 4rem;
+      font-size: 1.4rem;
+      margin: 0 0 1rem;
+    }
+    /* Before the script takes over (wide screens only), the sidebar profile is collapsed so
+       the menu starts at the top and the avatar, name and tagline are not visible. */
+    html.hero-pre #sidebar .profile-wrapper {
+      height: 0;
+      overflow: hidden;
+      margin-top: 1.5rem;
+      margin-bottom: 0;
+    }
+    /* Chirpy animates every img and the sidebar profile with "transition: all"; that would make
+       the photo and the sidebar lag behind the scroll and zoom when the page loads. */
+    #hero-avatar { transition: none !important; }
+    html.hero-pre #sidebar .profile-wrapper,
+    html.hero-pre #sidebar #avatar,
+    html.hero-pre #sidebar .site-title,
+    html.hero-pre #sidebar .site-subtitle,
+    html.hero-on #sidebar .profile-wrapper,
+    html.hero-on #sidebar #avatar,
+    html.hero-on #sidebar .site-title,
+    html.hero-on #sidebar .site-subtitle { transition: none !important; }
+    #hero-avatar.hero-flying {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+  </style>
+
+  <script>
+    /* runs before the first paint, so the sidebar profile never flashes on wide screens */
+    (function () {
+      try {
+        if (window.matchMedia('(min-width: 992px)').matches) {
+          document.documentElement.classList.add('hero-pre');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <template id="home-hero-template">
+    <section id="home-hero">
+      <div class="hero-avatar-slot" id="hero-avatar-slot">
+        <img id="hero-avatar" src="{{ hero_avatar | strip }}" alt="Karl Chester Galapon">
+      </div>
+
+      <h1>Hi, I'm Karl!</h1>
+      <p class="hero-lead">
+        I am a Data Science Master's student at Ateneo de Manila University, and this blog is where I write up my
+        projects. I am open to full-time, part-time, or internship roles in machine learning research, applied
+        machine learning, and data science.
+      </p>
+      <p class="hero-links">
+        <a href="https://www.linkedin.com/in/karl-chester-galapon-006625342/" target="_blank" rel="noopener"><i class="fab fa-linkedin fa-fw"></i> LinkedIn</a>
+        <a href="https://github.com/KGalapon" target="_blank" rel="noopener"><i class="fab fa-github fa-fw"></i> GitHub</a>
+        <a href="mailto:karlchestergalapon77@gmail.com"><i class="fas fa-envelope fa-fw"></i> Email</a>
+        <a href="{{ '/about/' | relative_url }}"><i class="fas fa-info-circle fa-fw"></i> About</a>
+      </p>
+
+      <div class="hero-section">
+        <h2>Experience</h2>
+        <div class="hero-item">
+          <div class="role">Quantitative Research Intern, Phitopolis</div>
+          <div class="meta">April 2026 – June 2026</div>
+          <p>
+            Improved how a production pipeline groups more than 2,000 financial signals for equity models, with new
+            similarity measures, graph-based clustering, and 11 quality metrics that replaced a manual hyperparameter
+            search. In-sample Sharpe ratios across ten alpha models rose from negative to above 1.2.
+          </p>
+        </div>
+        <div class="hero-item">
+          <div class="role">Quantitative Research Intern, Phitopolis</div>
+          <div class="meta">June 2025 – August 2025</div>
+          <p>
+            Built features for return forecasting from communities detected in stock return correlation networks, and
+            implemented financial models from the literature in Python.
+          </p>
+        </div>
+        <div class="hero-item">
+          <div class="role">Student Assistant/Intern, Coastal Cities at Risk Philippines <a href="https://www.facebook.com/CCARinthePhilippines" target="_blank" rel="noopener" aria-label="Coastal Cities at Risk Philippines on Facebook"><i class="fas fa-globe"></i></a></div>
+          <div class="meta">June 2024 – September 2024</div>
+          <p>
+            Gathered and analyzed more than 1,000 records from sources such as UN DESA and the Philippine Statistics
+            Authority for sociological research reports, and made the charts and summaries in them with pandas,
+            Seaborn, and Excel.
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-section">
+        <h2>Education</h2>
+        <div class="hero-item">
+          <div class="role">Master in Data Science, Ateneo de Manila University</div>
+          <div class="meta">June 2026 – Present</div>
+        </div>
+        <div class="hero-item">
+          <div class="role">BS Applied Mathematics, Ateneo de Manila University</div>
+          <div class="meta">August 2022 – May 2026 · GPA 3.92/4.00 (Summa Cum Laude)</div>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#projects-heading">
+        Scroll down for my projects
+        <i class="fas fa-chevron-down"></i>
+      </a>
+    </section>
+    <h2 id="projects-heading">Projects</h2>
+  </template>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var root = document.documentElement;
+      var tpl = document.getElementById('home-hero-template');
+      var list = document.getElementById('post-list');
+      if (!tpl || !list) { root.classList.remove('hero-pre'); return; }
+      list.parentNode.insertBefore(tpl.content.cloneNode(true), list);
+
+      var slot = document.getElementById('hero-avatar-slot');
+      var img = document.getElementById('hero-avatar');
+      var wrap = document.querySelector('#sidebar .profile-wrapper');
+      var target = document.querySelector('#sidebar #avatar');
+      var title = document.querySelector('#sidebar .site-title');
+      var subtitle = document.querySelector('#sidebar .site-subtitle');
+      if (!slot || !img || !wrap || !target) { root.classList.remove('hero-pre'); return; }
+
+      var wide = window.matchMedia('(min-width: 992px)');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var active = false, landed = false, settled = false;
+      var S, T, H, M0, MB, D;      /* measured layout */
+      var cur = 0, goal = 0, raf = 0, last = 0;
+
+      function clamp(v) { return Math.min(1, Math.max(0, v)); }
+      function smooth(v) { return v * v * (3 - 2 * v); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function clearSidebar() {
+        wrap.style.cssText = '';
+        target.style.opacity = '';
+        if (title) title.style.opacity = '';
+        if (subtitle) subtitle.style.opacity = '';
+      }
+
+      function teardown() {
+        active = false;
+        root.classList.remove('hero-pre', 'hero-on');
+        clearSidebar();
+        img.classList.remove('hero-flying');
+        img.removeAttribute('style');
+      }
+
+      function measure() {
+        /* natural layout of the sidebar profile and of the photo slot */
+        root.classList.add('hero-on');
+        root.classList.remove('hero-pre');
+        clearSidebar();
+        img.classList.remove('hero-flying');
+        img.removeAttribute('style');
+        var cs = getComputedStyle(wrap);
+        H = wrap.offsetHeight;
+        M0 = parseFloat(cs.marginTop) || 0;
+        MB = parseFloat(cs.marginBottom) || 0;
+        var t = target.getBoundingClientRect();
+        T = { left: t.left, top: t.top, width: t.width };
+        var s = slot.getBoundingClientRect();
+        S = { left: s.left, top: s.top + window.scrollY, width: s.width };
+        D = Math.max(320, s.height * 1.8);
+        img.style.width = S.width + 'px';
+        img.style.height = S.width + 'px';
+      }
+
+      function render(p) {
+        var y = window.scrollY;
+        if (p >= 1) {
+          if (!landed) {
+            landed = true;
+            clearSidebar();
+            target.style.opacity = '1';
+            img.style.visibility = 'hidden';
+          }
+          return;
+        }
+        landed = false;
+        var e = smooth(p);
+        var open = smooth(clamp((p - 0.45) / 0.55));
+        var sy = S.top - y;
+        var x = lerp(S.left, T.left, e);
+        var top = lerp(sy, T.top, e);
+        var k = lerp(1, T.width / S.width, e);
+        img.style.visibility = 'visible';
+        img.style.transform = 'translate3d(' + x + 'px,' + top + 'px,0) scale(' + k + ')';
+
+        wrap.style.overflow = 'hidden';
+        wrap.style.height = (H * open) + 'px';
+        wrap.style.marginTop = lerp(24, M0, open) + 'px';
+        wrap.style.marginBottom = (MB * open) + 'px';
+        target.style.opacity = '0';
+        var fade = clamp((p - 0.85) / 0.15);
+        if (title) title.style.opacity = fade;
+        if (subtitle) subtitle.style.opacity = fade;
+      }
+
+      function tick(ts) {
+        var dt = Math.min(64, ts - last);
+        last = ts;
+        cur += (goal - cur) * (1 - Math.exp(-dt / 110));
+        if (Math.abs(goal - cur) < 0.0008) cur = goal;
+        render(cur);
+        raf = cur === goal ? 0 : requestAnimationFrame(tick);
+      }
+
+      function onScroll() {
+        if (!active) return;
+        goal = clamp(window.scrollY / D);
+        /* before the page has settled (e.g. the browser restoring the scroll position), jump instead of animating */
+        if (reduce || !settled) { cur = goal; render(cur); return; }
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      }
+
+      function setup() {
+        if (!wide.matches) { teardown(); return; }
+        measure();
+        active = true;
+        landed = false;
+        img.classList.add('hero-flying');
+        goal = clamp(window.scrollY / D);
+        cur = goal;           /* no animation on load or after a resize */
+        render(cur);
+      }
+
+      var resizeTimer = 0;
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setup, 120);
+      });
+      window.addEventListener('load', function () {
+        setup();
+        setTimeout(function () { settled = true; }, 200);
+      });
+      if (wide.addEventListener) wide.addEventListener('change', setup);
+      setup();
+    });
+  </script>
+{% endif %}
