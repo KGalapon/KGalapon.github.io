@@ -4,7 +4,12 @@ date: 2026-11-28 00:00:00 +0000
 categories: [Project]
 tags: [Python, PyTorch, Deep Learning, CNN, DoRA, Parameter-Efficient Fine-Tuning, Domain Shift, Speech, Language Identification]
 math: true
+image:
+  path: /assets/Media/DoRA_Read_to_Spontaneous_LID/spectrogram.png
 ---
+<style>
+  .preview-img { display: none; }
+</style>
 
 I took a small **convolutional neural network** that classifies an audio sample into either Filipino or Cebuano, trained it on read speech, and adapted it to **spontaneous** speech using **DoRA**, a parameter-efficient fine-tuning method, instead of retraining the whole network. I ran six experiments over six random seeds and measured not just accuracy, but also trainable parameters, peak GPU memory, training time, and checkpoint size. This was my final project for CSCI 214: Pattern Recognition in my first semester of the M Data Science program at Ateneo de Manila University.
 
