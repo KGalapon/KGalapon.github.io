@@ -233,10 +233,12 @@
     <h2 id="projects-heading">Projects</h2>
   </template>
 
+  {%- assign projects_tab = site.tabs | where: 'show', 'projects' | first -%}
+  {%- assign projects_url = projects_tab.url | default: '/categories/' -%}
   <template id="home-more-template">
     <p class="home-more">
-      <span class="more-desktop">&larr; Click the <a href="{{ '/projects/' | relative_url }}">Projects</a> tab in the sidebar to see more</span>
-      <span class="more-mobile"><a href="{{ '/projects/' | relative_url }}">See all projects &rarr;</a></span>
+      <span class="more-desktop">&larr; Click the <a href="{{ projects_url | relative_url }}">Projects</a> tab in the sidebar to see more</span>
+      <span class="more-mobile"><a href="{{ projects_url | relative_url }}">See all projects &rarr;</a></span>
     </p>
   </template>
 
