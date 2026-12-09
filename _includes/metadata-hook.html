@@ -80,12 +80,15 @@
     #home-hero .hero-scroll {
       margin-top: auto;
       padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
       text-decoration: none;
       border-bottom: none;
       color: var(--text-muted-color);
     }
-    #home-hero .hero-scroll i { display: block; margin-top: 0.25rem; animation: hero-bounce 1.6s infinite; }
+    #home-hero .hero-scroll i { display: block; margin: 0.25rem auto 0; text-align: center; animation: hero-bounce 1.6s infinite; }
     @media (prefers-reduced-motion: reduce) { #home-hero .hero-scroll i { animation: none; } }
     @keyframes hero-bounce {
       0%, 100% { transform: translateY(0); }
@@ -146,7 +149,7 @@
       <h1>Hi, I'm Karl!</h1>
       <p class="hero-lead">
         I am a Data Science Master's student at Ateneo de Manila University, and this blog is where I write up my
-        projects. I am seeking full-time, part-time, or internship roles in machine learning research, applied
+        projects. I am open to full-time, part-time, or internship roles in machine learning research, applied
         machine learning, and data science.
       </p>
       <p class="hero-links">
@@ -161,25 +164,17 @@
         <div class="hero-item">
           <div class="role">Quantitative Research Intern, Phitopolis</div>
           <div class="meta">April 2026 – June 2026</div>
-          <p>
-            Improved how a production pipeline groups more than 2,000 financial signals for equity models, with new, research-inspired
-            similarity measures, graph-based clustering, and 11 quality metrics that replaced a manual hyperparameter search.
-          </p>
+          <p>Improved a clustering pipeline for equity models, lifting in-sample Sharpe ratios above 1.2.</p>
         </div>
         <div class="hero-item">
           <div class="role">Quantitative Research Intern, Phitopolis</div>
           <div class="meta">June 2025 – August 2025</div>
-          <p>
-            Built features for return forecasting from communities detected in stock return correlation networks using graph clustering from literature.
-          </p>
+          <p>Built return-forecasting features from stock correlation networks using graph communities.</p>
         </div>
         <div class="hero-item">
-          <div class="role">Student Assistant/Intern, Coastal Cities at Risk Philippines</div>
+          <div class="role">Student Assistant/Intern, Coastal Cities at Risk Philippines <a href="https://www.facebook.com/CCARinthePhilippines" target="_blank" rel="noopener" aria-label="Coastal Cities at Risk Philippines on Facebook"><i class="fas fa-globe"></i></a></div>
           <div class="meta">June 2024 – September 2024</div>
-          <p>
-            Gathered and analyzed data from sociological research reports; made the charts and summaries in them with pandas,
-            Seaborn, and Excel.
-          </p>
+          <p>Analyzed 1,000+ records for sociological research reports and visualized them in Python.</p>
         </div>
       </div>
 
