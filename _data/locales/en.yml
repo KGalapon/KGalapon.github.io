@@ -11,7 +11,7 @@ layout:
 tabs:
   # format: <filename_without_extension>: <value>
   home: Home
-  categories: Projects
+  categories: Categories
   tags: Tags
   archives: Post Timeline
   about: About
