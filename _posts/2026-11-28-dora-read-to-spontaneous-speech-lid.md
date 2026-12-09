@@ -4,6 +4,7 @@ date: 2026-11-28 00:00:00 +0000
 categories: [Project]
 tags: [Python, PyTorch, Deep Learning, CNN, DoRA, Parameter-Efficient Fine-Tuning, Domain Shift, Speech, Language Identification]
 math: true
+featured: 2
 image:
   path: /assets/Media/DoRA_Read_to_Spontaneous_LID/spectrogram.png
 ---
