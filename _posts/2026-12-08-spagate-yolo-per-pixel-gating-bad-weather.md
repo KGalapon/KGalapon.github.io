@@ -5,6 +5,7 @@ categories: [Project]
 tags: [Python, PyTorch, Computer Vision, Object Detection, YOLO, Image Enhancement, Adverse Weather, Interpretability]
 authors: [karl, miguel, val]
 math: true
+featured: 1
 image:
   path: /assets/Media/SpaGate_YOLO/hero.png
   alt: Detections of YOLOv8n, GDIP-YOLO, and SpaGate-YOLO on foggy VOC, RTTS, and XWOD fog images
