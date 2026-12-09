@@ -2,7 +2,7 @@
 title: "Data Analyst Job Statistics Dashboard: An End-to-End Project"
 date: 2025-02-25
 categories: ['Project']
-tags: ['Python', 'Pandas', 'Streamlit', ...]
+tags: ['Python', 'Pandas', 'Streamlit', 'Plotly', 'Scikit-Learn', 'Web Scraping', 'Data Warehousing', 'LLMs', 'NLP', 'Machine Learning']
 math: true
 image:
   path: https://img.youtube.com/vi/tP5oP3EMXc0/maxresdefault.jpg
