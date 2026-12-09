@@ -1,7 +1,8 @@
 ---
 layout: default
 # The layout of the Projects and Posts tabs: the posts as cards with their pictures.
-# Each tab sets `show: projects` (posts in the Project category) or `show: posts` (all other posts).
+# Each page sets `show: projects` (posts in the Project category), `show: posts` (all other posts),
+# or `show: featured` (up to 3 posts that have a `featured: <number>` front matter field, lowest number first).
 ---
 
 <style>
@@ -19,8 +20,13 @@ layout: default
 {% include lang.html %}
 
 {% assign shown = 0 %}
+{% if page.show == 'featured' %}
+  {% assign post_list = site.posts | where_exp: 'p', 'p.featured' | sort: 'featured' | slice: 0, 3 %}
+{% else %}
+  {% assign post_list = site.posts %}
+{% endif %}
 {% capture cards %}
-  {% for post in site.posts %}
+  {% for post in post_list %}
     {% assign is_project = false %}
     {% if post.categories contains 'Project' %}
       {% assign is_project = true %}
@@ -30,6 +36,8 @@ layout: default
     {% if page.show == 'projects' and is_project %}
       {% assign show_it = true %}
     {% elsif page.show == 'posts' and is_project == false %}
+      {% assign show_it = true %}
+    {% elsif page.show == 'featured' %}
       {% assign show_it = true %}
     {% endif %}
 
@@ -87,7 +95,7 @@ layout: default
 {% endcapture %}
 
 <article class="px-1">
-  <h1 class="dynamic-title">{{ page.title }}</h1>
+  <h1 class="dynamic-title">{{ page.heading | default: page.title }}</h1>
 
   <div id="post-list" class="flex-grow-1 px-xl-1">
     {% if shown > 0 %}
@@ -96,4 +104,8 @@ layout: default
       <p class="text-muted">Nothing here yet.</p>
     {% endif %}
   </div>
+
+  {% if page.show == 'featured' %}
+    <p class="mt-4"><a href="{{ '/categories/' | relative_url }}">See all projects &rarr;</a></p>
+  {% endif %}
 </article>
