@@ -1,0 +1,83 @@
+---
+layout: default
+# The layout of the Projects and Posts tabs: the posts as cards with their pictures.
+# Each tab sets `show: projects` (posts in the Project category) or `show: posts` (all other posts).
+---
+
+{% include lang.html %}
+
+{% assign shown = 0 %}
+{% capture cards %}
+  {% for post in site.posts %}
+    {% assign is_project = false %}
+    {% if post.categories contains 'Project' %}
+      {% assign is_project = true %}
+    {% endif %}
+
+    {% assign show_it = false %}
+    {% if page.show == 'projects' and is_project %}
+      {% assign show_it = true %}
+    {% elsif page.show == 'posts' and is_project == false %}
+      {% assign show_it = true %}
+    {% endif %}
+
+    {% if show_it %}
+      {% assign shown = shown | plus: 1 %}
+      <article class="card-wrapper card">
+            <a href="{{ post.url | relative_url }}" class="post-preview row g-0 flex-md-row-reverse">
+              {% assign card_body_col = '12' %}
+      
+              {% if post.image %}
+                {% assign src = post.image.path | default: post.image %}
+                {% assign alt = post.image.alt | xml_escape | default: 'Preview Image' %}
+      
+                <div class="col-md-5">
+                  <img src="{{ src }}" alt="{{ alt }}">
+                </div>
+      
+                {% assign card_body_col = '7' %}
+              {% endif %}
+      
+              <div class="col-md-{{ card_body_col }}">
+                <div class="card-body d-flex flex-column">
+                  <h1 class="card-title my-2 mt-md-0">{{ post.title }}</h1>
+      
+                  <div class="card-text content mt-0 mb-3">
+                    <p>{% include post-summary.html %}</p>
+                  </div>
+      
+                  <div class="post-meta flex-grow-1 d-flex align-items-end">
+                    <div class="me-auto">
+                      <i class="far fa-calendar fa-fw me-1"></i>
+                      {% include datetime.html date=post.date lang=lang %}
+      
+                      {% if post.categories.size > 0 %}
+                        <i class="far fa-folder-open fa-fw me-1"></i>
+                        <span class="categories">
+                          {% for category in post.categories %}
+                            {{ category }}
+                            {%- unless forloop.last -%},{%- endunless -%}
+                          {% endfor %}
+                        </span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </article>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+
+<article class="px-1">
+  <h1 class="dynamic-title">{{ page.title }}</h1>
+
+  <div id="post-list" class="flex-grow-1 px-xl-1">
+    {% if shown > 0 %}
+      {{ cards }}
+    {% else %}
+      <p class="text-muted">Nothing here yet.</p>
+    {% endif %}
+  </div>
+</article>
