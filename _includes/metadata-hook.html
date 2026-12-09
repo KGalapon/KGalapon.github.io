@@ -3,6 +3,24 @@
   The hero is inserted above the post list by the script below. On screens wide enough
   to show the sidebar, the big photo moves into the sidebar avatar as the page is scrolled.
 {%- endcomment -%}
+{%- comment -%}
+  Light mode by default for first-time visitors. The mode switch in the sidebar still works:
+  after a visitor picks Dark or System, their choice is kept and this default is not applied again.
+{%- endcomment -%}
+<script>
+  (function () {
+    try {
+      if (!localStorage.getItem('theme') && !localStorage.getItem('theme-default-applied')) {
+        localStorage.setItem('theme-default-applied', '1');
+        localStorage.setItem('theme', 'light');
+        var root = document.documentElement;
+        root.dataset.bsTheme = 'light';
+        root.toggleAttribute('data-theme-persisted', true);
+      }
+    } catch (e) {}
+  })();
+</script>
+
 {% if page.layout == 'home' and paginator.page == 1 %}
   {%- capture hero_avatar -%}{% include media-url.html src=site.avatar %}{%- endcapture -%}
 
@@ -93,6 +111,13 @@
     @keyframes hero-bounce {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(6px); }
+    }
+    .home-more { margin: 1.25rem 0 0; color: var(--text-muted-color); font-size: 0.95rem; }
+    .home-more a { font-weight: 600; }
+    .home-more .more-mobile { display: none; }
+    @media (max-width: 991px) {
+      .home-more .more-desktop { display: none; }
+      .home-more .more-mobile { display: inline; }
     }
     #projects-heading {
       scroll-margin-top: 4rem;
@@ -201,11 +226,18 @@
       </div>
 
       <a class="hero-scroll" href="#projects-heading">
-        Scroll down for my projects
+        Scroll down to see some of my work
         <i class="fas fa-chevron-down"></i>
       </a>
     </section>
     <h2 id="projects-heading">Projects</h2>
+  </template>
+
+  <template id="home-more-template">
+    <p class="home-more">
+      <span class="more-desktop">&larr; Click the <a href="{{ '/projects/' | relative_url }}">Projects</a> tab in the sidebar to see more</span>
+      <span class="more-mobile"><a href="{{ '/projects/' | relative_url }}">See all projects &rarr;</a></span>
+    </p>
   </template>
 
   <script>
@@ -215,6 +247,18 @@
       var list = document.getElementById('post-list');
       if (!tpl || !list) { root.classList.remove('hero-pre'); return; }
       list.parentNode.insertBefore(tpl.content.cloneNode(true), list);
+
+      /* the home page shows only the three latest projects; the Projects tab has the rest */
+      var kept = 0;
+      Array.prototype.forEach.call(list.querySelectorAll('article.card-wrapper'), function (card) {
+        var cats = card.querySelector('.categories');
+        var names = cats ? cats.textContent.split(',').map(function (c) { return c.trim(); }) : [];
+        if (kept < 3 && names.indexOf('Project') !== -1) { kept++; } else { card.hidden = true; card.style.display = 'none'; }
+      });
+      var pager = document.querySelector('nav[aria-label="Page Navigation"]');
+      if (pager) pager.style.display = 'none';
+      var moreTpl = document.getElementById('home-more-template');
+      if (moreTpl) list.parentNode.insertBefore(moreTpl.content.cloneNode(true), list.nextSibling);
 
       var slot = document.getElementById('hero-avatar-slot');
       var img = document.getElementById('hero-avatar');
